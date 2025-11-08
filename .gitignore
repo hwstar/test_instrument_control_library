@@ -1,0 +1,6 @@
+documents/
+.idea/
+*.xml
+*.pyc
+*.bmp
+*.pdf
