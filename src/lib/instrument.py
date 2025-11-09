@@ -1,7 +1,7 @@
 import time
 import datetime
 from vxi11 import *
-import src.__version__ as pkgvers
+import lib.__version__ as pkgvers
 
 LOG_VERY_VERBOSE_DEBUG = 6
 LOG_VERBOSE_DEBUG = 5

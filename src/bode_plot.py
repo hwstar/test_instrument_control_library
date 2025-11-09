@@ -3,7 +3,7 @@ import sys
 import time
 import math
 import argparse
-from src.mso5000 import *
+from lib.mso5000 import *
 #
 # Snap a screenshot from the MSO5000
 #
