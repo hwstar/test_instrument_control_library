@@ -15,7 +15,7 @@ def app_exit(msg):
 print("Start")
 
 parser = argparse.ArgumentParser(description='Process command line arguments.')
-parser.add_argument("action", type=str, help="Specify identify or snap")
+parser.add_argument("action", type=str, help="Specify reset, identify or snap")
 parser.add_argument("--host", type=str, help="specify a host name or IP address for the mso5000",default='RIGOL_MSO5000')
 parser.add_argument("--file", type=str, help="specify an output file name for the image file", default='mso5000.bmp')
 args = parser.parse_args()
