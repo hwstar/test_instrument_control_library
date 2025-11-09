@@ -27,10 +27,9 @@ parser.add_argument("--host", type=str, help="specify a host name or IP address 
 parser.add_argument("--screenshot", type=str, help="specify a file name for the screenshot",default=None)
 args = parser.parse_args()
 
-# instantiate an mso5000 object
-
 scope_id = None
 scope = None
+
 try:
     scope = mso5000(args.host)
     scope.set_debug_level(LOG_DEBUG)
@@ -42,8 +41,10 @@ try:
 except OSError:
     app_exit(f"Cannot connect to: {args.host}")
 
+scope.set_channel_probe_atten(1,1)
+scope.set_channel_probe_atten(1,2)
 scope.set_bode_plot_ref_in(1)
-scope.set_bode_plot_ref_out(1)
+scope.set_bode_plot_ref_out(2)
 scope.set_bode_plot_fifty_ohms(args.fifty_ohms)
 scope.set_bode_plot_start_freq(args.start)
 scope.set_bode_plot_stop_freq(args.stop)
