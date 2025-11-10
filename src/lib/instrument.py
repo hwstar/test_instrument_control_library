@@ -58,7 +58,7 @@ class instrument():
 
     def write(self, message):
         """Send a message to an instrument"""
-        self._write(message)
+        return self._write(message)
 
     def _write_raw(self, message):
         """Send a binary message to an instrument"""

@@ -32,6 +32,7 @@ try:
         app_exit(f"Cannot ID scope: {args.host}")
 
 
+
 except OSError:
     app_exit(f"Cannot connect to: {args.host}")
 
