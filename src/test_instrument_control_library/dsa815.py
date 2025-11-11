@@ -1,4 +1,4 @@
-from  vxiinstrclasses.instrument import *
+from  test_instrument_control_library.instrument import *
 import time
 
 class dsa815(instrument):

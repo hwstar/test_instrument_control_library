@@ -7,7 +7,7 @@ import time
 import tkinter as tk
 from tkinter.filedialog import asksaveasfile
 from tkinter.messagebox import showerror
-from vxiinstrclasses import dsa815, sdg1032x, helpers
+from test_instrument_control_library import dsa815, sdg1032x, helpers
 
 
 #

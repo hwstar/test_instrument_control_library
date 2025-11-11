@@ -2,7 +2,7 @@
 import sys
 import argparse
 import math
-from vxiinstrclasses.sdg1032x import *
+from test_instrument_control_library.sdg1032x import *
 #
 # Set up the SDG1032X
 #

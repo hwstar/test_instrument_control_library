@@ -1,4 +1,4 @@
-from lib.instrument import *
+from test_instrument_control_library.instrument import *
 
 class mso5000(instrument):
 

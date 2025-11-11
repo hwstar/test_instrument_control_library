@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import font
 from tkinter.filedialog import asksaveasfile
 from tkinter.messagebox import showerror
-from vxiinstrclasses import dsa815
+from test_instrument_control_library import dsa815
 from pathlib import Path
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 import sys
 import argparse
-from lib.mso5000 import *
+from test_instrument_control_library.mso5000 import *
 #
 # Snap a screenshot from the MSO5000
 #

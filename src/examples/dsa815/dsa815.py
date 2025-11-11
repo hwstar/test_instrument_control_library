@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 import sys
 import argparse
-from vxiinstrclasses.dsa815 import *
+from test_instrument_control_library.dsa815 import *
 #
 # Snap a screenshot from the DSA815
 #

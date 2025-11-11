@@ -1,4 +1,4 @@
-from  vxiinstrclasses.instrument import *
+from  test_instrument_control_library.instrument import *
 
 class sds2000(instrument):
     """This class controls a Siglent SDS2000 Scope"""

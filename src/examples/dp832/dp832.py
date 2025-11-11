@@ -2,7 +2,7 @@
 import sys
 import time
 import argparse
-from vxiinstrclasses.dp832 import *
+from test_instrument_control_library.dp832 import *
 #
 # Snap a screenshot from the SDS2000
 #
