@@ -3,7 +3,7 @@ import sys
 import time
 import math
 import argparse
-from test_instrument_control_library.mso5000 import *
+import test_instrument_control_library.mso5000 as mso5000
 #
 # Snap a screenshot from the MSO5000
 #
@@ -31,8 +31,8 @@ scope_id = None
 scope = None
 
 try:
-    scope = mso5000(args.host)
-    scope.set_debug_level(LOG_DEBUG)
+    scope = mso5000.mso5000(args.host)
+    scope.set_debug_level(mso5000.LOG_DEBUG)
     scope_id = scope.identify()
     if not scope_id:
         app_exit(f"Cannot ID scope: {args.host}")

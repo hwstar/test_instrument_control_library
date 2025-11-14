@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 import sys
+import time
 import argparse
-from test_instrument_control_library.mso5000 import *
+import test_instrument_control_library.mso5000 as mso5000
 #
 # Snap a screenshot from the MSO5000
 #
@@ -25,8 +26,8 @@ args = parser.parse_args()
 scope_id = None
 scope = None
 try:
-    scope = mso5000(args.host)
-    scope.set_debug_level(LOG_DEBUG)
+    scope = mso5000.mso5000(args.host)
+    scope.set_debug_level(mso5000.LOG_DEBUG)
     scope_id = scope.identify()
     if not scope_id:
         app_exit(f"Cannot ID scope: {args.host}")
@@ -37,13 +38,13 @@ except OSError:
 scope.set_channel_volts_perdiv(1.0,1)
 scope.set_channel_coup()
 scope.set_channel_probe_atten(1,1)
-scope.set_channel_bandwidth("20M")
-scope.set_trigger_sweep("AUTO")
+scope.set_channel_bandwidth(mso5000.ChannelBandwidths.CB_20M)
+scope.set_trigger_sweep(mso5000.TriggerSweep.TW_AUTO)
 scope.set_time_perdiv(10E-3)
 scope.measurement_clear()
 
 while True:
-    volts_rms = scope.measure_item(1,"VRMS")
+    volts_rms = scope.measure_item(1, mso5000.MeasurementItem.MI_VRMS)
     if volts_rms is None:
         break
     print(f"Channel {args.channel} reads {volts_rms} volts RMS")
