@@ -156,6 +156,12 @@ class MeasurementMode(Enum):
     MM_NORM = "NORM"
     MM_PREC = "PREC"
 
+class Channels(Enum):
+    CH_1 = 1
+    CH_2 = 2
+    CH_3 = 3
+    CH_4 = 4
+
 class mso5000(instrument):
     """This class controls a RIGOL MSO5000 Scope"""
 
@@ -179,35 +185,35 @@ class mso5000(instrument):
     def set_acquire_mem_depth(self, size=MemDepth.MD_AUTO):
         return self.write(f":ACQ:MDEP {size.value}")
 
-    def set_channel_display(self, state=True, chan=1):
+    def set_channel_display(self, state=True, chan=Channels.CH_1):
         st = "ON" if state is True else "OFF"
-        return self.write(f":CHAN{chan}:DISP {st}")
+        return self.write(f":CHAN{chan.value}:DISP {st}")
 
     def set_time_perdiv(self, val=1E-3):
         return self.write(f":TIM:MAIN:SCAL {val}")
 
-    def set_channel_position_calib(self, position=0.0, chan=1):
-        return self.write(f":CHAN{chan}:POS {position}")
+    def set_channel_position_calib(self, position=0.0, chan=Channels.CH_1):
+        return self.write(f":CHAN{chan.value}:POS {position}")
 
-    def set_channel_offset(self, offset=0.0, chan=1):
-        return self.write(f":CHAN{chan}:OFFS {offset}")
+    def set_channel_offset(self, offset=0.0, chan=Channels.CH_1):
+        return self.write(f":CHAN{chan.value}:OFFS {offset}")
 
-    def set_channel_volts_perdiv(self, val=1.0, chan=1):
+    def set_channel_volts_perdiv(self, val=1.0, chan=Channels.CH_1):
         if val not in [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]:
             raise InstrumentError("Invalid vertical scale value")
-        return self.write(f":CHAN{chan}:SCAL {val}")
+        return self.write(f":CHAN{chan.value}:SCAL {val}")
 
-    def set_channel_invert(self, state=False, chan=1):
+    def set_channel_invert(self, state=False, chan=Channels.CH_1):
         st = "ON" if state is True else "OFF"
-        return self.write(f":CHAN{chan}:INV {st}")
+        return self.write(f":CHAN{chan.value}:INV {st}")
 
-    def set_channel_probe_atten(self, atten=10, chan=1):
+    def set_channel_probe_atten(self, atten=10, chan=Channels.CH_1):
         """ Set the probe attenuation"""
         if atten not in [0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.1,
                          0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0,
                          200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 50000.0]:
             raise InstrumentError("Invalid probe attenuation value")
-        return self.write(f":CHAN{chan}:PROB {atten}")
+        return self.write(f":CHAN{chan.value}:PROB {atten}")
 
     def set_channel_coup(self, coupling=Coupling.CP_DC, chan=1):
         return self.write(f":CHAN{chan}:COUP {coupling.value}")
@@ -308,11 +314,11 @@ class mso5000(instrument):
             log_sweep = "LOG_SWEEP"
         return self.write(f":BOD:SWE {log_sweep}")
 
-    def set_bode_plot_ref_in(self, chan):
-        return self.write(f":BOD:REFIN CHANNEL{chan}")
+    def set_bode_plot_ref_in(self, chan=Channels.CH_1):
+        return self.write(f":BOD:REFIN CHANNEL{chan.value}")
 
-    def set_bode_plot_ref_out(self, chan):
-        return self.write(f":BOD:REFOUT CHANNEL{chan}")
+    def set_bode_plot_ref_out(self, chan=Channels.CH_1):
+        return self.write(f":BOD:REFOUT CHANNEL{chan.value}")
 
     def set_bode_plot_fifty_ohms(self, fifty_ohms=False):
         param = "OMEG"
@@ -352,10 +358,8 @@ class mso5000(instrument):
 # Measure commands
 #
 
-    def set_measurement_analog_channel(self, chan):
-        if (not isinstance(chan, int)) or chan < 0:
-            raise InstrumentError(f"Invalid analog channel: {chan}")
-        return self.write(f":MEAS:SOUR CHAN{chan}")
+    def set_measurement_analog_channel(self, chan=Channels.CH_1):
+        return self.write(f":MEAS:SOUR CHAN{chan.value}")
 
     def measurement_clear(self, item=MeasurementItem.MI_ALL):
         return self.write(f":MEAS:CLEAR {item.value}")
@@ -366,10 +370,10 @@ class mso5000(instrument):
     def set_measurement_category(self,category=MeasurementCategory.MC_VERT):
         return self.write(f":MEAS:CAT {category.value}")
 
-    def measure_item(self, channel, item=MeasurementItem.MI_VRMS):
+    def measure_item(self, chan=Channels.CH_1, item=MeasurementItem.MI_VRMS):
         if item == MeasurementItem.MI_ALL:
             raise InstrumentError("Invalid Measurement Item")
-        return self.ask(f":MEAS:ITEM? {item.value},CHAN{channel}")
+        return self.ask(f":MEAS:ITEM? {item.value},CHAN{chan.value}")
 
 
 

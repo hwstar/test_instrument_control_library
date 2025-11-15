@@ -48,15 +48,15 @@ elif args.action == 'snap':
 
 elif args.action == 'reset':
     for i in range(1, 5):
-        scope.set_channel_bandwidth(mso5000.ChannelBandwidths.CB_OFF, i)
-        scope.set_channel_probe_atten(10, i)
-        scope.set_channel_volts_perdiv(1, i)
-        scope.set_channel_coup(mso5000.Coupling.CP_DC, i)
-        scope.set_channel_invert(False,1)
-        scope.set_channel_display(False, i)
-        scope.set_channel_invert(False,i)
-        scope.set_channel_offset(0.0, i)
-    scope.set_channel_display(True, 1)
+        scope.set_channel_bandwidth(mso5000.ChannelBandwidths.CB_OFF, mso5000.Channels(i))
+        scope.set_channel_probe_atten(10, mso5000.Channels(i))
+        scope.set_channel_volts_perdiv(1, mso5000.Channels(i))
+        scope.set_channel_coup(mso5000.Coupling.CP_DC, mso5000.Channels(i))
+        scope.set_channel_invert(False, mso5000.Channels(i))
+        scope.set_channel_display(False, mso5000.Channels(i))
+        scope.set_channel_invert(False,mso5000.Channels(i))
+        scope.set_channel_offset(0.0, mso5000.Channels(i))
+    scope.set_channel_display(True, mso5000.Channels(1))
 
     scope.set_time_perdiv(1e-3)
     scope.set_trigger_coup(mso5000.TriggerCoupling.TC_DC)

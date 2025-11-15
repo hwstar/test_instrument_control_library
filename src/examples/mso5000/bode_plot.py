@@ -41,10 +41,10 @@ try:
 except OSError:
     app_exit(f"Cannot connect to: {args.host}")
 
-scope.set_channel_probe_atten(1,1)
-scope.set_channel_probe_atten(1,2)
-scope.set_bode_plot_ref_in(1)
-scope.set_bode_plot_ref_out(2)
+scope.set_channel_probe_atten(1, mso5000.Channels.CH_1)
+scope.set_channel_probe_atten(1, mso5000.Channels.CH_2)
+scope.set_bode_plot_ref_in(mso5000.Channels.CH_1)
+scope.set_bode_plot_ref_out(mso5000.Channels.CH_2)
 scope.set_bode_plot_fifty_ohms(args.fifty_ohms)
 scope.set_bode_plot_start_freq(args.start)
 scope.set_bode_plot_stop_freq(args.stop)

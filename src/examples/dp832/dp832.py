@@ -2,7 +2,7 @@
 import sys
 import time
 import argparse
-from test_instrument_control_library.dp832 import *
+import test_instrument_control_library.dp832 as dp832
 #
 # Snap a screenshot from the SDS2000
 #
@@ -13,13 +13,25 @@ parser.add_argument("--host", type=str, help="specify a host name or IP address 
 args = parser.parse_args()
 
 # instantiate the object
-psu = dp832(args.host)
+psu = dp832.dp832(args.host)
 
-if(args.action == 'identify'):
-    print(psu.identify())
+if args.action == 'identify':
+    psu_id = psu.identify()
+    print(f"Manufacturer: {psu_id['Manufacturer']}")
+    print(f"Model: {psu_id['Model']}")
+    print(f"Serial: {psu_id['Serial']}")
+    print(f"Firmware Version: {psu_id['Firmware Version']}")
 
-psu.channel_on(1)
-psu.set_voltage(9.0)
-time.sleep(1)
-print(psu.get_voltage(1))
-psu.channel_off(1)
+elif args.action == "defaults":
+    psu.channel_off(dp832.Channels.CH_1)
+    psu.channel_off(dp832.Channels.CH_2)
+    psu.channel_off(dp832.Channels.CH_3)
+    psu.set_voltage(13.8, dp832.Channels.CH_1)
+    psu.set_current(0.1, dp832.Channels.CH_1)
+    psu.set_voltage(5.0, dp832.Channels.CH_2)
+    psu.set_current(0.1, dp832.Channels.CH_2)
+    psu.set_voltage(3.3, dp832.Channels.CH_3)
+    psu.set_current(0.1, dp832.Channels.CH_3)
+
+
+

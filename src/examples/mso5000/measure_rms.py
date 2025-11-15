@@ -35,16 +35,16 @@ try:
 except OSError:
     app_exit(f"Cannot connect to: {args.host}")
 
-scope.set_channel_volts_perdiv(1.0,1)
+scope.set_channel_volts_perdiv(1.0, mso5000.Channels.CH_1)
 scope.set_channel_coup()
-scope.set_channel_probe_atten(1,1)
+scope.set_channel_probe_atten(1, mso5000.Channels.CH_1)
 scope.set_channel_bandwidth(mso5000.ChannelBandwidths.CB_20M)
 scope.set_trigger_sweep(mso5000.TriggerSweep.TW_AUTO)
 scope.set_time_perdiv(10E-3)
 scope.measurement_clear()
 
 while True:
-    volts_rms = scope.measure_item(1, mso5000.MeasurementItem.MI_VRMS)
+    volts_rms = scope.measure_item(mso5000.Channels.CH_1, mso5000.MeasurementItem.MI_VRMS)
     if volts_rms is None:
         break
     print(f"Channel {args.channel} reads {volts_rms} volts RMS")
