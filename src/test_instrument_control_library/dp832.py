@@ -6,6 +6,10 @@ class Channels(Enum):
     CH_2 = 2
     CH_3 = 3
 
+class On_Off(Enum):
+    OO_ON = "ON"
+    OO_OFF = "OFF"
+
 class dp832(instrument):
     "This class controls a Rigol DP832 lab power supply"
 
@@ -21,18 +25,15 @@ class dp832(instrument):
             raise InstrumentError("Instrument Manufacturer/Model Number Mismatch, " + iid["Manufacturer"])
         self.rst()
 
-    def channel_setup(self, chan=Channels.CH_1, voltage=0.5, current=0.1, enabled = False, protection_state = False, protection_current=0.1):
+    def channel_setup(self, voltage=0.5, current=0.1, enabled=On_Off.OO_OFF,
+                      chan=Channels.CH_1, protection_state=On_Off.OO_OFF, protection_current=0.1):
         "Set up the commonly used parameters"
-        self.channel_off(chan)
+        self.channel_enable(On_Off.OO_OFF, chan)
         self.set_voltage(voltage, chan)
-        self.set_current(current)
-        self.set_protection_current(protection_current)
-        if protection_state:
-            self.set_current_protect_on()
-        else:
-            self.set_current_protect_off()
-        if enabled:
-            self.channel_on(chan)
+        self.set_current(current, chan)
+        self.set_protection_current(protection_current, chan)
+        self.set_current_protect(protection_state, chan)
+        self.channel_enable(enabled, chan)
 
     def channel_select(self, chan=Channels.CH_1):
         "Select a channel"
@@ -54,30 +55,20 @@ class dp832(instrument):
         self.channel_select(chan)
         self._write(f':CURR:PROT {current}')
 
-    def set_current_protect_off(self, chan=Channels.CH_1):
-        "Disable current protection feature"
-
-        self.channel_select(chan)
-        self._write(':CURR:PROT:STAT OFF')
-
-    def set_current_protect_on(self, chan=Channels.CH_1):
+    def set_current_protect(self, on_off=On_Off.OO_OFF, chan=Channels.CH_1):
         "Enable current protection feature"
 
         self.channel_select(chan)
-        self._write(':CURR:PROT:STAT ON')
+        self._write(f":CURR:PROT:STAT {on_off.value}")
 
-    def channel_off(self, chan=Channels.CH_1):
+    def channel_enable(self, on_off=On_Off.OO_OFF, chan=Channels.CH_1):
         "Turn a channel off"
-        self._write(f':OUTP CH{chan.value},OFF')
+        self._write(f":OUTP:STAT CH{chan.value},{on_off.value}")
 
-    def channel_on(self, chan=Channels.CH_1):
-        "Turn a channel on"
-        self._write(f':OUTP CH{chan.value},ON')
-
-    def all_channels_off(self):
+    def disable_all_channels(self):
         "Turn off all channels"
-        for chan in range(1,4):
-            self._write(':OUTP CH'+str(chan))
+        for chan in range(1, 4):
+            self._write(f":OUTP:STAT CH{chan},OFF")
 
     def get_power(self, chan=Channels.CH_1):
         "Return power measurement"
@@ -99,8 +90,7 @@ if __name__ == "__main__":
     # Test code
 
     powersupply = dp832("dp832")
-    powersupply.channel_setup(Channels.CH_1, 15, 0.5)
-    powersupply.channel_setup(Channels.CH_2, 15, 0.5)
-    powersupply.channel_setup(Channels.CH_3, 3.3, 1, False, True, 1.1)
-
+    powersupply.channel_setup(15, 0.1, On_Off.OO_OFF, Channels.CH_1)
+    powersupply.channel_setup(15, 0.1, On_Off.OO_OFF, Channels.CH_2)
+    powersupply.channel_setup(3.3, 0.1, On_Off.OO_OFF, Channels.CH_3, On_Off.OO_ON, 0.25)
     powersupply.close()
