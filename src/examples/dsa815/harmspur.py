@@ -45,7 +45,6 @@ class ResultsText(object):
         self.top.minsize(700, 300)
         self.top.grid()
 
-
         tk.Label(self.top, text="Parameter", font='TkHeadingFont').grid(column=0, row=0, ipadx=100, sticky='e')
         tk.Label(self.top, text="Frequency (MHz)", font='TkHeadingFont').grid(column=1, row=0, ipadx=100, sticky='e')
         tk.Label(self.top, text="Power (dBc)", font='TkHeadingFont').grid(column=2, row=0, ipadx=100, sticky='e')
@@ -55,8 +54,8 @@ class ResultsText(object):
         for i, spur in enumerate(data['spurs']):
             row = i + 1  # Account for header
             parameter = "Spur {}".format(i)
-            freq = float(spur[1])
-            power = float(spur[2])
+            freq = float(spur[0])
+            power = float(spur[1])
             tk.Label(self.top, text=parameter).grid(column=0, row=row, ipadx=100, sticky='e')
             tk.Label(self.top, text="{:.4f}".format(freq/1E6)).grid(column=1, row=row, ipadx=100, sticky='e')
             tk.Label(self.top, text="{:.2f}".format(power)).grid(column=2, row=row, ipadx=100, sticky='e')
@@ -79,7 +78,7 @@ def validate_pos_float(new):
     return True
 
 #
-# Validate a float field
+# Validate a int field
 #
 
 def validate_int(new):
@@ -91,17 +90,17 @@ def make_measurement(fund_freq, span=100E6, rbw=10000, reference_offset=40, disp
     # Measurement setup
     sa.rst()
     sa.set_single_sweep()
-    sa.set_center_freq(float(fund_freq))
-    sa.set_span(float(span))
-    sa.set_ref_level(float(0))
-    sa.set_ref_offset(float(reference_offset))
-    sa.set_rbw(int(rbw))
-    sa.set_vbw(int(rbw))
-    sa.set_display_line(float(display_line))
-    sa.set_sweep_accuracy("NORM")
-    sa.set_peak_table_sort("FREQ")
-    sa.set_peak_table_threshold("DLM")
-    sa.set_peak_table_state(True)
+    sa.set_center_freq_hz(float(fund_freq))
+    sa.set_span_hz(float(span))
+    sa.set_ref_level_db(float(0))
+    sa.set_ref_offset_db(float(reference_offset))
+    sa.set_rbw_hz(int(rbw))
+    sa.set_vbw_hz(int(rbw))
+    sa.set_display_line_dbm(float(display_line))
+    sa.set_sweep_accuracy(dsa815.Accuracy.AC_NORM)
+    sa.set_peak_table_sorting_method(dsa815.Amp_Freq.PT_FREQUENCY)
+    sa.set_peak_table_threshold(dsa815.Peak_Table_Threshold.PT_NORMAL)
+    sa.set_peak_table_state(dsa815.On_Off.OO_ON)
     sa.trigger_single_sweep()
     # Retrieve the data
     datastr = None
@@ -168,9 +167,9 @@ def get_data():
     fund_and_harm_table = []
     fund_and_harm_table = [float(f1)] + harmonic_table
 
-
     # Make a measurement to check for close-in spurs +/- 250 KHz
-    freqs_5e5, amplitudes_5e5 = make_measurement(f1, span=5E5, rbw=1000, reference_offset=ref_offset, display_line=dline)
+    freqs_5e5, amplitudes_5e5 = make_measurement(f1, span=5E5, rbw=1000,
+                                                 reference_offset=int(ref_offset), display_line=int(dline))
 
     # Find the power of the fundamental
     fund_power = None
@@ -187,7 +186,7 @@ def get_data():
         return
 
     # Make a measurement to check for spurs in a span of 2 MHz
-    freqs_2m, amplitudes_2m = make_measurement(f1, span=2E6, rbw=1000, reference_offset=ref_offset, display_line=dline)
+    freqs_2m, amplitudes_2m = make_measurement(f1, span=2E6, rbw=1000, reference_offset=int(ref_offset), display_line=int(dline))
     # Must be at least one frequency in freqs_2m
     if freqs_2m is None:
         tk.messagebox.showerror(title="No fundamental Peak",
@@ -199,7 +198,7 @@ def get_data():
     # For best accuracy, measure each of the harmonics one by one
     harmonic_results = []
     for i, harmonic in enumerate(harmonic_table):
-        freqs_harm, ampl_harm = make_measurement(harmonic_table[i], span=5E5, rbw=1000, reference_offset=ref_offset, display_line=dline)
+        freqs_harm, ampl_harm = make_measurement(harmonic_table[i], span=5E5, rbw=1000, reference_offset=int(ref_offset), display_line=int(dline))
         if freqs_harm is not None:
             for freq_harm in freqs_harm:
                 i = freqs_harm.index(freq_harm)
@@ -208,7 +207,7 @@ def get_data():
 
     # If screendump is specified, get a full screen dump using the high_span and high_center_frequency calculated above
     if screendump_file is not None:
-        make_measurement(high_center_freq, high_span, rbw=10000, reference_offset=ref_offset, display_line=dline)
+        make_measurement(high_center_freq, high_span, rbw=10000, reference_offset=int(ref_offset), display_line=int(dline))
         sa.save_screendump(screendump_file)
     # Reset spectrum analyzer to defaults
     sa.rst()
@@ -263,7 +262,7 @@ def get_data():
 
 def specify_screendump():
     global screendump_file, get_image_l
-    saveas_obj = asksaveasfile(parent=root, initialdir=preferred_dirs, defaultextension=".bmp",title="Specify screendump file")
+    saveas_obj = asksaveasfile(parent=root, initialdir=preferred_dirs[0], defaultextension=".bmp",title="Specify screendump file")
     if saveas_obj is not None:
         screendump_file = saveas_obj.name
     value = screendump_file if screendump_file is not None else "Not Specified"
@@ -273,26 +272,15 @@ def specify_screendump():
 
 def specify_csv():
     global csv_file, get_csv_l
-    saveas_obj = asksaveasfile(parent=root, initialdir=preferred_dirs, defaultextension=".csv", title="Specify csv file")
+    saveas_obj = asksaveasfile(parent=root, initialdir=preferred_dirs[0], defaultextension=".csv", title="Specify csv file")
     if saveas_obj is not None:
         csv_file = saveas_obj.name
     value = csv_file if csv_file is not None else "Not Specified"
     get_csv_l.configure(text=value)
 
 
-
-def parse_identity(identity):
-    res = dict()
-    data = identity.split(",")
-    res['brand'] = data[0]
-    res['model'] = data[1]
-    res['serial number'] = data[2]
-    return res
-
-
-
 parser = argparse.ArgumentParser(description='Process command line arguments.')
-parser.add_argument("--sahost", type=str, help="specify a host name or IP address for the spectrum analyzer", default="DSA-815")
+parser.add_argument("--sahost", type=str, help="specify a host name or IP address for the spectrum analyzer", default="RIGOL_DSA815")
 parser.add_argument("--f1", type=str, help="Specify the fundamental frequency ", default='7.2E6')
 parser.add_argument("--ref_offset", type=str, help="Specify spectrum analyzer reference offset", default='40')
 parser.add_argument("--highest_harm", type=str, help="Specify spectrum analyzer reference offset", default='7')
@@ -331,7 +319,6 @@ int_reg = root.register(validate_int)
 app = FullScreenApp(root)
 sa_identity = sa.identify()
 
-sa_info = parse_identity(sa_identity)
 
 
 menubar = tk.Menu(root, tearoff=0)
@@ -343,9 +330,9 @@ root.config(menu=menubar)
 # Equipment
 
 tk.Label(root,text="Spectrum Analyzer:").place(x=20, y=40, anchor='w')
-tk.Label(root,text=sa_info['brand']).place(x=200, y=40, anchor='w')
-tk.Label(root,text=sa_info['model']).place(x=400, y=40, anchor='w')
-tk.Label(root,text=sa_info['serial number']).place(x=600, y=40, anchor='w')
+tk.Label(root,text=sa_identity['Manufacturer']).place(x=200, y=40, anchor='w')
+tk.Label(root,text=sa_identity['Model']).place(x=400, y=40, anchor='w')
+tk.Label(root,text=sa_identity['Serial']).place(x=600, y=40, anchor='w')
 
 # Ref Offset
 tk.Label(root, text="Ref Offset:").place(x=600, y=120, anchor='w')
