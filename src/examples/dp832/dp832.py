@@ -23,9 +23,9 @@ if args.action == 'identify':
     print(f"Firmware Version: {psu_id['Firmware Version']}")
 
 elif args.action == "defaults":
-    psu.channel_enable(dp832.On_Off.OO_OFF, dp832.Channels.CH_1)
-    psu.channel_enable(dp832.On_Off.OO_OFF, dp832.Channels.CH_2)
-    psu.channel_enable(dp832.On_Off.OO_OFF, dp832.Channels.CH_3)
+    psu.channel_enable(dp832.OnOff.OO_OFF, dp832.Channels.CH_1)
+    psu.channel_enable(dp832.OnOff.OO_OFF, dp832.Channels.CH_2)
+    psu.channel_enable(dp832.OnOff.OO_OFF, dp832.Channels.CH_3)
     psu.set_voltage(13.8, dp832.Channels.CH_1)
     psu.set_current(0.1, dp832.Channels.CH_1)
     psu.set_voltage(5.0, dp832.Channels.CH_2)

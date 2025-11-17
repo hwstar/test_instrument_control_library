@@ -6,7 +6,7 @@ class Channels(Enum):
     CH_2 = 2
     CH_3 = 3
 
-class On_Off(Enum):
+class OnOff(Enum):
     OO_ON = "ON"
     OO_OFF = "OFF"
 
@@ -25,10 +25,10 @@ class dp832(instrument):
             raise InstrumentError("Instrument Manufacturer/Model Number Mismatch, " + iid["Manufacturer"])
         self.rst()
 
-    def channel_setup(self, voltage=0.5, current=0.1, enabled=On_Off.OO_OFF,
-                      chan=Channels.CH_1, protection_state=On_Off.OO_OFF, protection_current=0.1):
+    def channel_setup(self, voltage=0.5, current=0.1, enabled=OnOff.OO_OFF,
+                      chan=Channels.CH_1, protection_state=OnOff.OO_OFF, protection_current=0.1):
         "Set up the commonly used parameters"
-        self.channel_enable(On_Off.OO_OFF, chan)
+        self.channel_enable(OnOff.OO_OFF, chan)
         self.set_voltage(voltage, chan)
         self.set_current(current, chan)
         self.set_protection_current(protection_current, chan)
@@ -55,13 +55,13 @@ class dp832(instrument):
         self.channel_select(chan)
         self._write(f':CURR:PROT {current}')
 
-    def set_current_protect(self, on_off=On_Off.OO_OFF, chan=Channels.CH_1):
+    def set_current_protect(self, on_off=OnOff.OO_OFF, chan=Channels.CH_1):
         "Enable current protection feature"
 
         self.channel_select(chan)
         self._write(f":CURR:PROT:STAT {on_off.value}")
 
-    def channel_enable(self, on_off=On_Off.OO_OFF, chan=Channels.CH_1):
+    def channel_enable(self, on_off=OnOff.OO_OFF, chan=Channels.CH_1):
         "Turn a channel off"
         self._write(f":OUTP:STAT CH{chan.value},{on_off.value}")
 
@@ -90,7 +90,7 @@ if __name__ == "__main__":
     # Test code
 
     powersupply = dp832("dp832")
-    powersupply.channel_setup(15, 0.1, On_Off.OO_OFF, Channels.CH_1)
-    powersupply.channel_setup(15, 0.1, On_Off.OO_OFF, Channels.CH_2)
-    powersupply.channel_setup(3.3, 0.1, On_Off.OO_OFF, Channels.CH_3, On_Off.OO_ON, 0.25)
+    powersupply.channel_setup(15, 0.1, OnOff.OO_OFF, Channels.CH_1)
+    powersupply.channel_setup(15, 0.1, OnOff.OO_OFF, Channels.CH_2)
+    powersupply.channel_setup(3.3, 0.1, OnOff.OO_OFF, Channels.CH_3, OnOff.OO_ON, 0.25)
     powersupply.close()

@@ -100,7 +100,7 @@ def make_measurement(fund_freq, span=100E6, rbw=10000, reference_offset=40, disp
     sa.set_sweep_accuracy(dsa815.Accuracy.AC_NORM)
     sa.set_peak_table_sorting_method(dsa815.Amp_Freq.PT_FREQUENCY)
     sa.set_peak_table_threshold(dsa815.Peak_Table_Threshold.PT_NORMAL)
-    sa.set_peak_table_state(dsa815.On_Off.OO_ON)
+    sa.set_peak_table_state(dsa815.OnOff.OO_ON)
     sa.trigger_single_sweep()
     # Retrieve the data
     datastr = None
@@ -238,6 +238,7 @@ def get_data():
     if csv_file is not None:
         with open(csv_file, 'w',newline='') as thefile:
             csv_writer = csv.writer(thefile, delimiter=',')
+            sa_info = sa.identify()
             csv_writer.writerow(["Spectrum Analyzer brand", sa_info['brand'], ""])
             csv_writer.writerow(["Spectrum Analyzer model", sa_info['model'], ""])
             csv_writer.writerow(["Spectrum Analyzer serial", sa_info['serial number'], ""])
@@ -360,7 +361,6 @@ tk.Label(root,text="Highest Harmonic:").place(x=20, y=160, anchor='w')
 hhe = tk.Entry(root,width=8, textvariable=highest_harmonic, validate='key', validatecommand=(pos_float_reg, "%P"))
 hhe.insert(0, highest_harmonic)
 hhe.place(x=200, y=160, anchor='w')
-
 
 
 

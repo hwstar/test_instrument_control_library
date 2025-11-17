@@ -27,7 +27,7 @@ class Amp_Freq(Enum):
     PT_AMPLITUDE = "AMP"
     PT_FREQUENCY = "FREQ"
 
-class On_Off(Enum):
+class OnOff(Enum):
     OO_ON = "ON"
     OO_OFF = "OFF"
 
@@ -160,7 +160,7 @@ class dsa815(instrument):
         """ Get the number of points in the peak table"""
         return self.ask(":TRAC:MATH:PEAK:POIN?")
 
-    def set_peak_table_state(self, state=On_Off.OO_OFF):
+    def set_peak_table_state(self, state=OnOff.OO_OFF):
         """ Enable or disable the peak table state"""
         self.write(f":TRAC:MATH:PEAK:TABL:STAT {state.value}")
 
@@ -176,7 +176,7 @@ class dsa815(instrument):
         """ Set the display line"""
         self.write(f":DISP:WIN:TRAC:Y:DLIN {level}")
 
-    def set_preamp_on_off(self, state=On_Off.OO_OFF):
+    def set_preamp_on_off(self, state=OnOff.OO_OFF):
         """Disable the built in preamp"""
         self.write(f":SENS:POW:RF:GAIN {state}")
 
